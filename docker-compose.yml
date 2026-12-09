@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    container_name: quicknotes-app
+    ports:
+      - "8000:8000"
+    environment:
+      - STUDENT_NAME=Asem Abdelmaksoud
+      - STUDENT_ID=20222022728
+    restart: unless-stopped
