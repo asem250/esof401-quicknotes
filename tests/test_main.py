@@ -27,6 +27,25 @@ def test_create_and_filter_note():
     assert get_res.status_code == 200
     assert get_res.json()["title"] == "Docker basics"
 
+    filtered = client.get("/notes", params={"course": "eSoF401"})
+    assert filtered.status_code == 200
+    assert created in filtered.json()
+    assert client.get("/notes", params={"course": "OTHER"}).json() == []
+
+
+def test_delete_note():
+    res = client.post(
+        "/notes",
+        json={"course": "MATH101", "title": "Vectors", "content": "Dot product"},
+    )
+    assert res.status_code == 201
+    note_id = res.json()["id"]
+
+    deleted = client.delete(f"/notes/{note_id}")
+    assert deleted.status_code == 200
+    assert deleted.json() == {"deleted_id": note_id}
+    assert client.get(f"/notes/{note_id}").status_code == 404
+
 
 def test_empty_title_rejected():
     res = client.post(
