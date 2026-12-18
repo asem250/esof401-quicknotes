@@ -10,7 +10,6 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 STUDENT_NAME = os.getenv("STUDENT_NAME", "Asem Abdelmaksoud")
-STUDENT_ID = os.getenv("STUDENT_ID", "20222022728")
 
 
 class JsonFormatter(logging.Formatter):
@@ -19,7 +18,7 @@ class JsonFormatter(logging.Formatter):
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "level": record.levelname,
             "service": "quicknotes-api",
-            "student": f"{STUDENT_NAME} ({STUDENT_ID})",
+            "student": STUDENT_NAME,
             "message": record.getMessage(),
         }
         for key in ("method", "path", "status_code", "duration_ms", "note_id"):
@@ -93,7 +92,7 @@ def health_check():
         "status": "ok",
         "uptime_seconds": round(time.time() - START_TIME, 2),
         "notes_count": len(notes_db),
-        "owner": f"{STUDENT_NAME} ({STUDENT_ID})",
+        "owner": STUDENT_NAME,
     }
 
 
