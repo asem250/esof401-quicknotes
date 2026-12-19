@@ -7,7 +7,7 @@ from typing import Dict, Optional
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
-from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel
 
 STUDENT_NAME = os.getenv("STUDENT_NAME", "Asem Abdelmaksoud")
@@ -38,6 +38,16 @@ logger.addHandler(console_handler)
 
 app = FastAPI(title="QuickNotes Study API", version="1.0.0")
 START_TIME = time.time()
+REQUESTS = Counter(
+    "quicknotes_requests_total",
+    "API requests by status",
+    ["status"]
+)
+
+DURATION = Histogram(
+    "quicknotes_request_duration_seconds",
+    "API request duration in seconds"
+)
 
 
 class NoteInput(BaseModel):
@@ -65,7 +75,12 @@ next_id = 2
 async def log_requests(request: Request, call_next):
     start = time.perf_counter()
     response = await call_next(request)
-    duration_ms = round((time.perf_counter() - start) * 1000, 2)
+    elapsed = time.perf_counter() - start
+    duration_ms = round(elapsed * 1000, 2)
+
+    if request.url.path not in ("/metrics", "/health"):
+        REQUESTS.labels(status=str(response.status_code)).inc()
+        DURATION.observe(elapsed)
 
     if response.status_code >= 500:
         level = logging.ERROR
