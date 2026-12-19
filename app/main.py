@@ -6,7 +6,8 @@ from datetime import datetime, timezone
 from typing import Dict, Optional
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel
 
 STUDENT_NAME = os.getenv("STUDENT_NAME", "Asem Abdelmaksoud")
@@ -146,3 +147,8 @@ def delete_note(note_id: int):
 def trigger_test_error():
     logger.error("Test 500 error triggered for observability verification")
     return JSONResponse(status_code=500, content={"detail": "Internal test error"})
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics():
+    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
