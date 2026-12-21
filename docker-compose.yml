@@ -19,5 +19,16 @@ services:
       app:
         condition: service_healthy
 
+  grafana:
+    image: grafana/grafana:13.4.0-ubuntu
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
 volumes:
   prometheus-data:
+  grafana-data:
