@@ -135,7 +135,9 @@ results for each batch are:
 
 Application log files rotate at 5 MiB, with two backup files retained.
 Docker volumes preserve Loki data and Alloy's reading position
-when containers are recreated.## Continuous Integration
+when containers are recreated.
+
+## Continuous Integration
 
 GitHub Actions automatically runs on every push.
 
