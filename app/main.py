@@ -35,6 +35,7 @@ logger.handlers.clear()
 
 console_handler = logging.StreamHandler()
 console_handler.setFormatter(JsonFormatter())
+logger.addHandler(console_handler)
 log_dir = os.getenv("QUICKNOTES_LOG_DIR")
 if log_dir:
     os.makedirs(log_dir, exist_ok=True)
