@@ -3,6 +3,7 @@ import logging
 import os
 import time
 from datetime import datetime, timezone
+from logging.handlers import RotatingFileHandler
 from typing import Dict, Optional
 
 from fastapi import FastAPI, HTTPException, Request
@@ -16,7 +17,7 @@ STUDENT_NAME = os.getenv("STUDENT_NAME", "Asem Abdelmaksoud")
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         entry = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.fromtimestamp(record.created, timezone.utc).isoformat(),
             "level": record.levelname,
             "service": "quicknotes-api",
             "student": STUDENT_NAME,
@@ -34,7 +35,17 @@ logger.handlers.clear()
 
 console_handler = logging.StreamHandler()
 console_handler.setFormatter(JsonFormatter())
-logger.addHandler(console_handler)
+log_dir = os.getenv("QUICKNOTES_LOG_DIR")
+if log_dir:
+    os.makedirs(log_dir, exist_ok=True)
+    file_handler = RotatingFileHandler(
+        os.path.join(log_dir, "app.log"),
+        maxBytes=5 * 1024 * 1024,
+        backupCount=2,
+        encoding="utf-8",
+    )
+    file_handler.setFormatter(JsonFormatter())
+    logger.addHandler(file_handler)
 
 app = FastAPI(title="QuickNotes Study API", version="1.0.0")
 START_TIME = time.time()
