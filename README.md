@@ -53,7 +53,7 @@ Look for `Request completed` with `INFO`, `WARNING` and `ERROR`. A single reques
 
 ## Monitoring with Prometheus and Grafana
 
-Docker Compose starts the API, Prometheus and Grafana together.
+Docker Compose starts the API, Prometheus, Grafana, Loki and Grafana Alloy together.
 
 | Service | URL |
 |---------|-----|
@@ -92,6 +92,50 @@ responses and one intentional server error.
 Wait 10–15 seconds and check the Grafana dashboard.
 Request counts and average response time are cumulative
 since the application started.
+
+## Centralized Logging with Loki and Grafana Alloy
+
+QuickNotes generates structured JSON logs containing the timestamp,
+log level, student name, request path, HTTP status code and response time.
+
+Grafana Alloy collects these logs from a shared Docker volume
+and forwards them to Loki for storage and searching.
+
+The Loki data source is automatically configured in Grafana.
+
+### Search Application Logs
+
+1. Open Grafana at http://localhost:3000.
+2. Navigate to Explore.
+3. Select Loki as the data source.
+4. Switch to Code mode.
+5. Run the following LogQL query.
+
+```logql
+{job="quicknotes"} |= "Request completed" != "/health" != "/metrics"
+```
+
+This query displays completed application requests and excludes
+routine health checks and Prometheus scraping requests.
+
+### Filter Error Logs
+
+```logql
+{job="quicknotes", level="ERROR"} |= "Request completed"
+```
+
+After running the test traffic commands above, the expected
+results for each batch are:
+
+| Log Level | HTTP Status | Requests |
+|-----------|-------------|----------|
+| INFO | 200 | 5 |
+| WARNING | 404 | 2 |
+| ERROR | 500 | 1 |
+
+Application log files rotate at 5 MiB, with two backup files retained.
+Docker volumes preserve Loki data and Alloy's reading position
+when containers are recreated.
 
 ## Continuous Integration
 
